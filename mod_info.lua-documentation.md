@@ -10,6 +10,14 @@ mod_info.lua file which contains various bits of info:
     author = "Joe"                              # Optional author info
     url = "http://www.gaspoweredgames.com"      # Optional URL to anywhere author likes
 
+    source = "https://github.com/FAForever/fa.git@master"
+        Optional (But recommended) URL that points to a URL where the latest version
+        of the mod is available. The @ segment in the URI reflects the ref to use.
+        If omitted, will default to the default branch of the remote repository.
+
+        The schemes: "https://" and "git+https://" are the only currently supported schemes
+        currently.
+
     uid = B019FBEE-E411-11DB-AFAE-13D355D89593 
         Uniquely identify this mod. This defaults to the mods name, but that's
         not a very safe way to keep mods differentiated. I'd recommend using a GUID
