@@ -200,7 +200,7 @@ Adding extra maps
 Mod initialization issues
 
     There are three general sorts of mods:
-        Front end mods [do not work at the moment]
+        Front end mods    [mountpoints flag set]
         Ingame UI mods    [ui_only flag set]
         Game mods         [all others]
 
