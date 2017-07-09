@@ -83,7 +83,8 @@ Conclusion:
 * Where a single category is being looked up, use the CategoriesHash blueprint entry
 
 Additional testing of a more realistic set of situations is as follows:
-```    TestThread = function(self)
+```
+    TestThread = function(self)
         WARN('Test thread activated')
 
         local t = GetSystemTimeSecondsOnlyForProfileUse()
@@ -132,14 +133,17 @@ Additional testing of a more realistic set of situations is as follows:
         end
         t = GetSystemTimeSecondsOnlyForProfileUse() - t
         WARN('Test 1 complete, time elapsed for bps[self.UnitId] instead of any local is ' .. t)
-    end,```
+    end,
+```
 
 Resulting in:
-```WARNING: Set unit ID to uea0303
+```
+WARNING: Set unit ID to uea0303
 WARNING: Test thread activated
 WARNING: Test 1 complete, time elapsed for GetBlueprint(self) is 0.0035743713378906
 WARNING: Test 1 complete, time elapsed for self:GetBlueprint() is 0.0038337707519531
 WARNING: Test 1 complete, time elapsed for local bps[self.UnitId] is 0.0019111633300781
-WARNING: Test 1 complete, time elapsed for bps[self.UnitId] instead of any local is 0.00372314453125```
+WARNING: Test 1 complete, time elapsed for bps[self.UnitId] instead of any local is 0.00372314453125
+```
 
 And so we find that, by replacing all function-based Blueprint lookup calls with a local based on the __blueprints table, we cut execution time roughly in half. Small gains, but it's something!
