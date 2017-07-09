@@ -1,4 +1,4 @@
-`
+```
 TestThread = function(self)
     WARN("Test thread activated")
 
@@ -54,10 +54,10 @@ TestThread = function(self)
     t = GetSystemTimeSecondsOnlyForProfileUse() - t
     WARN("Test 7 complete, time elapsed for cases where local bp = GetBlueprint(self) has been done for other reasons already, followed by bp.CategoriesHash.AIR is " .. t)
 end,
-`
+```
 
 This code resulted the following:
-`
+```
 WARNING: Test thread activated
 WARNING: Test 1 complete, time elapsed for EntityCategoryContains is 0.00274658203125
 WARNING: Test 2 complete, time elapsed for self:GetBlueprint followed by bp.CategoriesHash.AIR is 0.00299072265625
@@ -66,7 +66,7 @@ WARNING: Test 4 complete, time elapsed for globally localised __blueprints table
 WARNING: Test 5 complete, time elapsed for __blueprints.Unit[self.UnitId].CategoriesHash.AIR is 0.00103759765625
 WARNING: Test 6 complete, time elapsed for _G.__blueprints.Unit[self.UnitId].CategoriesHash.AIR is 0.00115966796875
 WARNING: Test 7 complete, time elapsed for cases where local bp = GetBlueprint(self) has been done for other reasons already, followed by bp.CategoriesHash.AIR is 0.000244140625
-`
+```
 
 From this we can see several things.
 
