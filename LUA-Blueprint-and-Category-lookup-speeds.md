@@ -81,3 +81,65 @@ All methods of getting a blueprint directly from the Global table are faster tha
 Conclusion:
 * All unit blueprint lookups should be changed from using functions to using bps[self.UnitId], with UnitId stored in OnCreate. Further investigation of function vs lookup below.
 * Where a single category is being looked up, use the CategoriesHash blueprint entry
+
+Additional testing of a more realistic set of situations is as follows:
+```    TestThread = function(self)
+        WARN('Test thread activated')
+
+        local t = GetSystemTimeSecondsOnlyForProfileUse()
+        for i = 1, 10000 do
+            local bp = GetBlueprint(self)
+            local a = bp.Air.AutoLandTime
+            local b = bp.Defense.Health
+            local c = bp.Defense.RegenRate
+            local d = bp.Economy.BuildCostEnergy
+            local e = bp.Economy.BuildCostMass
+        end
+        t = GetSystemTimeSecondsOnlyForProfileUse() - t
+        WARN('Test 1 complete, time elapsed for GetBlueprint(self) is ' .. t)
+
+        local t = GetSystemTimeSecondsOnlyForProfileUse()
+        for i = 1, 10000 do
+            local bp = self:GetBlueprint()
+            local a = bp.Air.AutoLandTime
+            local b = bp.Defense.Health
+            local c = bp.Defense.RegenRate
+            local d = bp.Economy.BuildCostEnergy
+            local e = bp.Economy.BuildCostMass
+        end
+        t = GetSystemTimeSecondsOnlyForProfileUse() - t
+        WARN('Test 1 complete, time elapsed for self:GetBlueprint() is ' .. t)
+
+        local t = GetSystemTimeSecondsOnlyForProfileUse()
+        for i = 1, 10000 do
+            local bp = bps[self.UnitId]
+            local a = bp.Air.AutoLandTime
+            local b = bp.Defense.Health
+            local c = bp.Defense.RegenRate
+            local d = bp.Economy.BuildCostEnergy
+            local e = bp.Economy.BuildCostMass
+        end
+        t = GetSystemTimeSecondsOnlyForProfileUse() - t
+        WARN('Test 1 complete, time elapsed for local bps[self.UnitId] is ' .. t)
+
+        local t = GetSystemTimeSecondsOnlyForProfileUse()
+        for i = 1, 10000 do
+            local a = bps[self.UnitId].Air.AutoLandTime
+            local b = bps[self.UnitId].Defense.Health
+            local c = bps[self.UnitId].Defense.RegenRate
+            local d = bps[self.UnitId].Economy.BuildCostEnergy
+            local e = bps[self.UnitId].Economy.BuildCostMass
+        end
+        t = GetSystemTimeSecondsOnlyForProfileUse() - t
+        WARN('Test 1 complete, time elapsed for bps[self.UnitId] instead of any local is ' .. t)
+    end,```
+
+Resulting in:
+```WARNING: Set unit ID to uea0303
+WARNING: Test thread activated
+WARNING: Test 1 complete, time elapsed for GetBlueprint(self) is 0.0035743713378906
+WARNING: Test 1 complete, time elapsed for self:GetBlueprint() is 0.0038337707519531
+WARNING: Test 1 complete, time elapsed for local bps[self.UnitId] is 0.0019111633300781
+WARNING: Test 1 complete, time elapsed for bps[self.UnitId] instead of any local is 0.00372314453125```
+
+And so we find that, by replacing all function-based Blueprint lookup calls with a local based on the __blueprints table, we cut execution time roughly in half. Small gains, but it's something!
