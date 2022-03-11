@@ -1,12 +1,12 @@
 # Mission statement
 
-Every team requires to have a mission statement. This is mandatory for each operating team. This was made mandatory at the general meeting of the 6th of March, 2022 when the `Governance structure` proposal was accepted. The mission statement describes what it takes to be a member of a team, how the lead of the team is chosen and how the team operates in general.
+Every team in the FAF community is required to have a mission statement. This was made mandatory at the general meeting of the 6th of March, 2022 when the `Governance structure` proposal was accepted. The mission statement describes what it takes to be a member of a team, how the lead of the team is chosen and how the team operates in general.
 
 ## Membership
 
-Being a member of the game team means you maintainer rights on the repository. This allows you to do what one expects from a maintainer. The only exception is creating a release on the standard branch: `deploy/faf`. That is reserved to the admin of the repository.
+Being a member of the game team means you maintainer rights on the repository. This allows you to do what one expects from a maintainer. A [contributor](https://github.com/FAForever/fa/graphs/contributors) can not join the team directly. They must be put forward by another member. This guarantees that at least one member is able to speak up and support the contributor. Within four weeks the team can discuss and vote on whether the contributor should become part of the team. The contributor is accepted once a majority votes yes. If no majority is found within four weeks the contributor is automatically declined. The lead can veto the contributor from becoming a member. This measure is rather extreme - when applied and disputed by other members the matter can be taken up to the board. 
 
-
+A maintainer is expected to review pull requests of contributors. The majority of pull requests are objective. As an example, if a pull request is about performance then the [benchmarks](https://github.com/FAForever/fa/tree/deploy/fafdevelop/lua/benchmarking/benchmarks) and other sources such as the [chapter of the Lua book](https://www.lua.org/gems/sample.pdf) on performance can be used as proof. 
 
 ## Lead
 
@@ -16,3 +16,4 @@ The lead is chosen each year in August.
 
 ## Vision
 
+There are some general 
