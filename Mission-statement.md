@@ -1,23 +1,72 @@
 # Mission statement
 
-Every team in the FAF community is required to have a mission statement. This was made mandatory at the general meeting of the 6th of March, 2022 when the `Governance structure` proposal was accepted. The mission statement describes what it takes to be a member of a team, how the lead of the team is chosen and how the team operates in general.
+Every team in the FAF community is required to have a mission statement. This was made mandatory at the general meeting of the 6th of March, 2022 when the `Governance structure` proposal was accepted. The mission statement the game development team describes:
+ - The roles of the team
+ - How someone can attain a role
+ - How the team operates
+ - What the responsibilities of each role is
+ - How the administrator is chosen
 
-## Membership
+Before we continue describing the roles it is important to understand that any contributor of any form or shape must agree and act in accordance with the [Code of Conduct](https://forum.faforever.com/topic/2051/faf-code-of-conduct/1) of our community. This includes, but is not limited to:
+ - Be open
+ - Be empathetic*, welcoming, friendly, and patient
+ - Be collaborative
+ - Be inquisitive
+ - Be careful in the words that we choose
+ - Be concise
+ - Step down considerately
 
-Being a member of the game team means you maintainer rights on the repository. This allows you to do what one expects from a maintainer. They can review and merge pull requests of contributors. And they have a vote on larger changes, such as a change to the architecture of the code. A member is encouraged to review pull requests and to interact with the community. A member is considered inactive when it has not made contributions and did not interact with the community.
+## Roles and attaining them
 
-A [contributor](https://github.com/FAForever/fa/graphs/contributors) can not join the team directly. They must be put forward by another member. This guarantees that at least one member is able to speak up and support the contributor. Within four weeks of being put forward the team can discuss and vote on whether the contributor is to become part of the team. The contributor is accepted once a majority votes yes. If no majority is found within four weeks the contributor is automatically declined. The lead can veto the contributor from becoming a member. This measure is rather extreme - the matter can be taken up to the board when applied and disputed by other members . 
+The game development team consists of the following roles:
+ - Administrator
+ - Maintainer
+ - Associate 
+ - Tester
 
-At any point the lead can eject a member from the team - the matter can be taken up to the board when applied and disputed by the member in question. 
+In the game repository there is a clear distinction between UI and simulation related code. They both require a different approach and are, from a code-perspective, unrelated to each other. It is important to understand that a contributor may not be equally equipped to solve each type of problem. We use the tags `area: sim` and `area: ui` to make this distinction for issues and pull requests. 
 
-## Lead
+The roles are tightly coupled with the interactions and permissions in the repository:
+ - Administrator `->` Admin role on Github
+ - Maintainer `->` Maintain role on Github
+ - Associate `->` Write or Triage role on Github, part of the [contributors list](https://github.com/FAForever/fa/graphs/contributors)
+ - Tester `->`Triage role on Github
 
-Being the lead of the game team means you have admin rights on the repository. The term 'lead' is symbolic. A better term from the scrum world would be a product owner. The lead stays in touch with the remaining teams and the board. The lead is the only person that can make a release towards the main branch: `deploy/faf`.
+We'll now discuss each role and describe how someone can attain a role.
 
-Any member can call a re-election of the lead. By doing so they put forward another member to become lead. This guarantees that at least two members support the election. This can be done at any moment. After an election there is a two month cooling off period during which no new elections can be initiated. There's a two weeks notice for members to be made aware of the election. During this period any other member can decide to join and compete in the election. The lead automatically participates in the election unless he declines. 
+### Administrator
 
-The election uses approval voting. This means that the person with the most approvals becomes the new lead. 
+The administrator is responsible for the repository and the game development team as a whole:
+ - (1) Create and manage the work surrounding a release
+ - (2) Create and manage the projects that help guide contributors on what they can work
+ - (3) Be pro-active towards contributors to discuss their contributions
+ - (4) Be accessible towards other teams
 
-## Vision
+(1) The administrator understands how Git and Github works, how we distribute the files to our users and what the consequences are of a release that is unstable. Unstable means anything that breaks the game or the immersion of the game towards the user. The administrator will do his best efforts to guarantee a stable release. An unstable release can damage the project.
 
-There are some general 
+(2) The administrator provides a clear vision to guide the contributions of the project. All projects requires some form of guidance - a common goal that we are trying to achieve. It allows for  This creates a more stable development environment and allows for productive discussions. 
+
+(3) The administrator pro-actively responses to issues, pull requests and general questions of both contributors and the community in general. This is important to create an open and interactive development environment. There is nothing worse for a contributor than seeing his or her contribution being ignored for weeks on end.
+
+(4) This is relevant for all teams, but the interactions between the Balance team and the Game development team is particularly critical. We share the same repository. The administrator is responsible to create and manage the work surrounding their release too. 
+
+And last but not least: the administrator has the ultimate veto on what pull requests are accepted, even if that would involve a revert of a previously accepted pull request. 
+
+Due to the required mindset, skillset and the burden of responsibilities the administrator is not elected in a democratic vote of the whole team, nor is its position restricted to a limited period of time. The administrator can be replaced with a constructive vote of no confidence. This requires:
+ - An appointed successor by the person who initiated the vote of no confidence
+ - Approval of 1/2 of the maintainers, including the administrator
+
+Should the administrator resign then it is expected to be accompanied by a proposal for a new administrator. This can only be overruled by the same rules as a constructive vote of no confidence.
+
+Should there be no successor the maintainers have to elect one from themselves with an absolute majority. If an absolute majority is not achieved in the first ballot, a run-off election is held.
+
+### Maintainer
+
+A maintainer 
+A maintainer For each contribution it is important to weigh the following aspects:
+ - (1) Backwards compatibility with (legacy) mods
+ - (2) Documentation
+ - (3) Testability
+ - (4) Code quality
+ - (5) Code performance
+
