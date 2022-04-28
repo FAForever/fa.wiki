@@ -7,7 +7,7 @@ Every team in the FAF community is required to have a mission statement. This wa
  - What the responsibilities of each role is
  - How the administrator is chosen
 
-Before we continue describing the roles it is important to understand that any contributor of any form or shape must agree and act in accordance with the [Code of Conduct](https://forum.faforever.com/topic/2051/faf-code-of-conduct/1) of our community. This includes, but is not limited to:
+It is important to understand that all game team members and contributors are expected to act in accordance with the [Code of Conduct](https://forum.faforever.com/topic/2051/faf-code-of-conduct/1) of our community. This includes, but is not limited to:
  - Be open
  - Be empathetic*, welcoming, friendly, and patient
  - Be collaborative
