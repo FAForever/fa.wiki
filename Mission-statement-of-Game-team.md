@@ -108,7 +108,7 @@ The team discussions happen on our official [Discord](https://discord.gg/mXahVSK
 
 **(1)** This channel is accessible to anyone. It allows people to report issues to the game team without the requirement of having a Github account. Game team members can then make issues or pull requests accordingly.
 
-**(2)** `#game-repository` This channel can be read by everyone, but only written to by people associated with the game team. It allows us to have informed discussions without being interrupted.
+**(2)** This channel can be read by everyone, but only written to by people associated with the game team. It allows us to have informed discussions without being interrupted.
 
 A pull request should always be squashed. This makes it easier to trace back the reasoning behind the changes. All squashed pull requests should adhere to decent a commit-convention, as described for example on:
  - https://www.freecodecamp.org/news/how-to-write-better-git-commit-messages/
