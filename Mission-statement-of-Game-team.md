@@ -1,5 +1,3 @@
-# Mission statement
-
 Every team in the FAF community is required to have a mission statement. This was made mandatory at the general meeting of the 6th of March, 2022 when the `Governance structure` proposal was accepted. The mission statement the game development team describes:
  - The roles of the team
  - How someone can attain a role
