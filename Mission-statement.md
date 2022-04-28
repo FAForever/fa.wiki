@@ -36,7 +36,7 @@ We'll now discuss each role and describe how someone can attain a role.
 
 ### Administrator
 
-The administrator is responsible for the repository and the game development team as a whole:
+In addition to the responsibilities of a maintainer, the administrator is also responsible for the repository and the game development team as a whole:
  - **(1)** Create and manage the work surrounding a release
  - **(2)** Create and manage the projects that help guide contributors on what they can work
  - **(3)** Be pro-active towards contributors to discuss their contributions
@@ -50,7 +50,7 @@ The administrator is responsible for the repository and the game development tea
 
 **(4)** This is relevant for all teams, but the interactions between the Balance team and the Game development team is particularly critical. We share the same repository. The administrator is responsible to create and manage the work surrounding their release too. 
 
-And last but not least: the administrator has the ultimate veto on what pull requests are accepted, even if that would involve a revert of a previously accepted pull request. 
+And last but not least: the administrator has the ultimate veto pull requests and membership of the team.
 
 Due to the required mindset, skillset and the burden of responsibilities the administrator is not elected in a democratic vote of the whole team, nor is its position restricted to a limited period of time. The administrator can be replaced with a constructive vote of no confidence. This requires:
  - An appointed successor by the person who initiated the vote of no confidence
@@ -62,11 +62,58 @@ Should there be no successor the maintainers have to elect one from themselves w
 
 ### Maintainer
 
-A maintainer 
-A maintainer For each contribution it is important to weigh the following aspects:
- - (1) Backwards compatibility with (legacy) mods
- - (2) Documentation
- - (3) Testability
- - (4) Code quality
- - (5) Code performance
+In addition to the responsibilities of an associate, a maintainer has sufficient experience with Lua and the code base to have informed discussions and make informed decisions about a pull request. In particular, the following aspects need to be taken into account: 
+ - **(1)** Backwards compatibility with (legacy or featured) mods and co-op
+ - **(2)** Documentation
+ - **(3)** Testability
+ - **(4)** Maintainability
+ - **(5)** Code performance
 
+**(1)** At FAF we have the luxury of a vast amount of content that has to work with our repository. These include featured or unmaintained mods such as `Nomads` or `BlackOps`, maps that apply extensive scripting such as `DDDX Survival or `Genesis of the Order Survival` and of course all of the co-op maps. These should not be broken unless there's a (very, very) good reason for it.
+
+**(2)** Proper documentation is critical in weakly typed languages to understand what the arguments of a function and its return type means. We're dealing with programmers of varying technical backgrounds with varying experience. And as with any open source project, contributors can come and go - the documentation should be sufficiently detailed, yet concise to help the wide range of programmers understand and work with the code base.
+
+**(3)** When possible, code should be written so that it can be tested. We do not have an extensive test suite because it is difficult if not impossible to mock the engine. We should however strive towards writing functions that are pure to their arguments. This allows the function in question to be more easily tested and, if applicable, re-used accordingly.
+
+**(4)** This aspect is tightly coupled with documentation and testability, as they both increase maintainability. We mention it here specifically because it is important to write solutions that are both simple, yet complicated enough to solve the problem in question. Sometimes this may require some refactoring. This is a delicate balance as we're dealing with a lot of legacy code.
+
+**(5)** This is more relevant for code related to the simulation then it is for code related to the UI. Any change we make needs to be weighted accordingly: is this change worth the cost to performance? 
+
+One burden of a maintainer is to make a decision that may be unpopular at times. As an example, when a pull request implements a widely requested feature but it is poorly implemented, untestable and undocumented then you may have to vote against it until the contributor responsible for the pull requests makes the required changes.
+
+For an associate to become a maintainer he or she needs to be appointed by one of the team members. The associate is accepted with an approval of 1/2 of the maintainers, including the administrator. 
+
+### Associate
+
+An associate has no responsibilities. They likely either:
+ - Participate in discussions surrounding the game
+ - Contribute by making pull requests on Github
+ - Contribute by making issues on Github
+
+An associate has access to the development channels on [Discord](https://discord.gg/mXahVSKGVb), if you do not have access you can ask access by contacting the administrator.
+
+An associate is not a member of the game team.
+
+### Tester
+
+A tester has no responsibilities. They likely either: 
+ - Participate in discussions surrounding the game
+ - Contribute by making issues on Github
+
+A tester can give themselves access to the [Discord](https://discord.gg/mXahVSKGVb) by choosing the `Tester` role in the channel `#role-selection`.
+
+## Team operation
+
+The team discussions happen on our official [Discord](https://discord.gg/mXahVSKGVb) channel, in particularly:
+ - **(1)** `#game-bug-reporting`
+ - **(2)** `#game-repository`
+
+**(1)** This channel is accessible to anyone. It allows people to report issues to the game team without the requirement of having a Github account. Game team members can then make issues or pull requests accordingly.
+
+**(2)** `#game-repository` This channel can be read by everyone, but only written to by people associated with the game team. It allows us to have informed discussions without being interrupted.
+
+A pull request should always be squashed. This makes it easier to trace back the reasoning behind the changes. All squashed pull requests should adhere to decent a commit-convention, as described for example on:
+ - https://www.freecodecamp.org/news/how-to-write-better-git-commit-messages/
+ - https://www.gitkraken.com/learn/git/best-practices/git-commit-message
+
+Do not take these guidelines too literally, you can take any commit on `deploy/fafdevelop` as a source of inspiration.
