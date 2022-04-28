@@ -37,18 +37,18 @@ We'll now discuss each role and describe how someone can attain a role.
 ### Administrator
 
 The administrator is responsible for the repository and the game development team as a whole:
- - (1) Create and manage the work surrounding a release
- - (2) Create and manage the projects that help guide contributors on what they can work
- - (3) Be pro-active towards contributors to discuss their contributions
- - (4) Be accessible towards other teams
+ - **(1)** Create and manage the work surrounding a release
+ - **(2)** Create and manage the projects that help guide contributors on what they can work
+ - **(3)** Be pro-active towards contributors to discuss their contributions
+ - **(4)** Be accessible towards other teams
 
-(1) The administrator understands how Git and Github works, how we distribute the files to our users and what the consequences are of a release that is unstable. Unstable means anything that breaks the game or the immersion of the game towards the user. The administrator will do his best efforts to guarantee a stable release. An unstable release can damage the project.
+**(1)** The administrator understands how Git and Github works, how we distribute the files to our users and what the consequences are of a release that is unstable. Unstable means anything that breaks the game or the immersion of the game towards the user. The administrator will do his best efforts to guarantee a stable release. An unstable release can damage the project.
 
-(2) The administrator provides a clear vision to guide the contributions of the project. All projects requires some form of guidance - a common goal that we are trying to achieve. It allows for  This creates a more stable development environment and allows for productive discussions. 
+**(2)** The administrator provides a clear vision to guide the contributions of the project. All projects requires some form of guidance - a common goal that we are trying to achieve. It allows for  This creates a more stable development environment and allows for productive discussions. 
 
-(3) The administrator pro-actively responses to issues, pull requests and general questions of both contributors and the community in general. This is important to create an open and interactive development environment. There is nothing worse for a contributor than seeing his or her contribution being ignored for weeks on end.
+**(3)** The administrator pro-actively responses to issues, pull requests and general questions of both contributors and the community in general. This is important to create an open and interactive development environment. There is nothing worse for a contributor than seeing his or her contribution being ignored for weeks on end.
 
-(4) This is relevant for all teams, but the interactions between the Balance team and the Game development team is particularly critical. We share the same repository. The administrator is responsible to create and manage the work surrounding their release too. 
+**(4)** This is relevant for all teams, but the interactions between the Balance team and the Game development team is particularly critical. We share the same repository. The administrator is responsible to create and manage the work surrounding their release too. 
 
 And last but not least: the administrator has the ultimate veto on what pull requests are accepted, even if that would involve a revert of a previously accepted pull request. 
 
