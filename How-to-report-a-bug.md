@@ -28,7 +28,7 @@ If you manage to reproduce the issue then we can continue to the next section.
 
 ### Origin of the bug
 
-In this section you try to confirm the origin of the bug. A mod or a map can make the game more prone to errors. Disable *all* mods, including UI mods and try to reproduce the bug again using your sandbox setup or by playing the game as usual. If you can still reproduce or encounter the bug then we can continue to the next section.  
+In this section you try to confirm the origin of the bug. A mod or a map can make the game more prone to errors. Disable *all* mods, including UI mods and try to reproduce the bug again using your sandbox setup or by playing the game as usual. If you can still reproduce or encounter the bug then we can continue to the next section. If you do not manage to reproduce it anymore then it is likely related to one of your (UI) mods. It is best to contact the author of the mod.
 
 ### Reporting the bug
 
