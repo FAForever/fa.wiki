@@ -1,0 +1,97 @@
+# Desyncs
+
+In Supreme Commander the game runs the same simulation on every computer. The simulation needs to be in sync in order for everyone to be able to play a game. This is by default not a trivial task, as an example: if you work with [floating numbers](https://www.baeldung.com/cs/floating-point-numbers-inaccuracy) a simulation can already diverge across systems if it runs long enough. Luckily, the implementation used in Supreme Commander is robust. In general it is difficult to desync a game. Yet, sometimes it can happen that while writing code you end up writing something that can desync. We'll discuss some patterns and functions that seem fine on the surface, but if used incorrectly can cause desyncs.
+
+## Lua statements that can desync
+
+### Table keys
+
+The [documentation on Lua tables](https://lua-users.org/wiki/TablesTutorial) mentions that every value except for `nil` can be used as a table key. A table internally works with hashes. Every value that is being passed in is turned into a hash. This process is called hashing, and is often used in combination with a hash table. The conversion of a value to a hash is [cryptically](https://www.lua.org/source/5.3/ltable.c.html#mainposition) available for us to see in the source code of Lua. 
+
+```c
+static Node *mainposition (const Table *t, const TValue *key) {
+  switch (ttype(key)) {
+    case LUA_TNUMINT:                               // integers: by value
+      return hashint(t, ivalue(key));
+    case LUA_TNUMFLT:                               // floats or doubles: by value
+      return hashmod(t, l_hashfloat(fltvalue(key)));
+    case LUA_TSHRSTR:                               // short strings: by value
+      return hashstr(t, tsvalue(key));
+    case LUA_TLNGSTR:                               // long strings: by value
+      return hashpow2(t, luaS_hashlongstr(tsvalue(key)));
+    case LUA_TBOOLEAN:                              // booleans: by value
+      return hashboolean(t, bvalue(key));
+    case LUA_TLIGHTUSERDATA:                        // (as an example) categories: by memory refence
+      return hashpointer(t, pvalue(key));
+    case LUA_TLCF:                                  // C functions: by memory reference
+      return hashpointer(t, fvalue(key));
+    default:                                        // tables and Lua functions: by memory reference
+      lua_assert(!ttisdeadkey(key));
+      return hashpointer(t, gcvalue(key));
+  }
+}
+```
+
+How a value is converted is relevant to our discussion. As a general rule for hashing: the same value always turns into the same hash. A value (like a number, or a string) is always the same value across players. But a memory reference is **not** the same value across players. The order of iteration is different for various players when you use a memory reference as a hash. And that can cause desyncs if you apply logic to only the first few elements.
+
+We ran into this issue when we were implementing the automated fabricator behavior. You can find all the changes in [#3813](https://github.com/FAForever/fa/pull/3813). The behavior works with a registration process, as we can see here:
+
+```lua
+AddEnabledEnergyExcessEntity = function (self, entity)
+    self.EnergyExcessUnitsEnabled[entity] = true  -- <-- oh no!
+    self.EnergyExcessUnitsDisabled[entity] = nil  -- <-- oh no!
+end,
+
+AddDisabledEnergyExcessEntity = function (self, entity)
+    self.EnergyExcessUnitsEnabled[entity] = nil   -- <-- oh no!
+    self.EnergyExcessUnitsDisabled[entity] = true -- <-- oh no!
+end,
+
+RemoveEnergyExcessEntity = function (self, entity)
+    self.EnergyExcessUnitsEnabled[entity] = nil  
+    self.EnergyExcessUnitsDisabled[entity] = nil 
+end,
+```
+
+During the registration process we use the entity itself (a table) as a key value. As we now know, a memory reference is used when hashing and because of that the order of iteration is different between players. This matters because we're manipulating the fabricators one by one, as we can see here:
+
+```lua
+ToggleEnergyExcessUnitsThread = function (self)
+    while true do 
+
+        local energyStoredRatio = self:GetEconomyStoredRatio('ENERGY')
+        local energyTrend = 10 * self:GetEconomyTrend('ENERGY')
+
+        -- low on storage and insufficient energy income, disable fabricators
+        if energyStoredRatio < 0.4 and energyTrend < 0 then 
+
+            -- while we have fabricators to disable
+            for fabricator, _ in self.EnergyExcessUnitsEnabled do          -- <-- iteration, order is different across players
+                if fabricator and not fabricator:BeenDestroyed() then 
+
+                    -- disable fabricator
+                    fabricator:OnProductionPaused()                        -- <-- not applied to the same unit for all players, desync!
+
+                    -- keep track of it
+                    self.EnergyExcessUnitsDisabled[fabricator] = true
+                    self.EnergyExcessUnitsEnabled[fabricator] = nil
+
+                    break
+                end
+            end
+        end
+
+        -- (...)
+
+        CoroutineYield(1)
+    end
+end,
+```
+
+With a different order, different fabricators where disabled (or enabled) for each player. As a result the game desyncs the moment a player has more than two fabricators. We adjusted this in [#3838](https://github.com/FAForever/fa/pull/3838/files), where instead of using the table itself as a key we use `EntityId` as a key - a unique value that is assigned to all entities.
+
+## Game functions that can desync
+
+
+
+
