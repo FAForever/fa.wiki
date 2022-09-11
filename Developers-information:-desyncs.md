@@ -92,6 +92,40 @@ With a different order, different fabricators where disabled (or enabled) for ea
 
 ## Game functions that can desync
 
+Not all functions available in the simulation are safe to use. In particular incorrect use of [engine functions]() can be a cause for desyncs. 
 
+### `GetFocusArmy` 
+
+The function returns a number that represents the army that we are playing. This value is different for all players. This immediately sounds like trouble, and we can into this issue when implemented the recall behavior. You can find all the changes in [#4203](https://github.com/FAForever/fa/pull/4203). The behavior works with a voting process:
+
+```lua
+local function ArmyVoteRecall(army, vote, lastVote)
+
+    local focus = GetFocusArmy()                      -- <- we retrieve the focus army
+    if not IsAlly(focus, army) then
+        return false                                  -- <- early exit, using the focus army
+    end
+
+    -- (...)
+
+    if lastVote then
+        for index, ally in ArmyBrains do
+            if army ~= index and not ally:IsDefeated() and IsAlly(army, index) then
+                local thread = ally.recallVotingThread
+                if thread then
+                    coroutine.resume(thread)          -- <- continue a thread, but only for those that are allied to the focus army
+                    break
+                end
+            end
+        end
+    end
+
+    return true
+end
+```
+
+Every player has to vote, but only those that are allied should be able to vote. Therefore an early exit was introduced. Yet, at the end of a function there was a block of code that was relevant for all players: processing the results of the vote! As a consequence, the game desynced when recalling. This was fixed before merging the pull request by processing the block of code before the early exit is processed.
+
+### `GetSystemTimeSecondsOnlyForProfileUse` 
 
 
