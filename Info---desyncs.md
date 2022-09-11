@@ -38,13 +38,13 @@ We ran into this issue when we were implementing the automated fabricator behavi
 
 ```lua
 AddEnabledEnergyExcessEntity = function (self, entity)
-    self.EnergyExcessUnitsEnabled[entity] = true  -- <-- oh no!
-    self.EnergyExcessUnitsDisabled[entity] = nil  -- <-- oh no!
+    self.EnergyExcessUnitsEnabled[entity] = true  -- <-- by memory reference
+    self.EnergyExcessUnitsDisabled[entity] = nil  -- <-- by memory reference
 end,
 
 AddDisabledEnergyExcessEntity = function (self, entity)
-    self.EnergyExcessUnitsEnabled[entity] = nil   -- <-- oh no!
-    self.EnergyExcessUnitsDisabled[entity] = true -- <-- oh no!
+    self.EnergyExcessUnitsEnabled[entity] = nil   -- <-- by memory reference
+    self.EnergyExcessUnitsDisabled[entity] = true -- <-- by memory reference
 end,
 
 RemoveEnergyExcessEntity = function (self, entity)
@@ -66,7 +66,7 @@ ToggleEnergyExcessUnitsThread = function (self)
         if energyStoredRatio < 0.4 and energyTrend < 0 then 
 
             -- while we have fabricators to disable
-            for fabricator, _ in self.EnergyExcessUnitsEnabled do          -- <-- iteration, order is different across players
+            for fabricator, _ in self.EnergyExcessUnitsEnabled do          -- <-- iteration, order is different across players because of hashed memory reference
                 if fabricator and not fabricator:BeenDestroyed() then 
 
                     -- disable fabricator
