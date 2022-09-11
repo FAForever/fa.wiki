@@ -138,4 +138,4 @@ if (GetSystemTimeSecondsOnlyForProfileUse() - iCurSystemTime) > 0.3 then bDebugM
 if bDebugMessages == true then LOG(sFunctionRef..': GameTime='..GetGameTimeSeconds()..'; bHaveChangedPathing='..tostring(bHaveChangedPathing)..'; Time taken='..(GetSystemTimeSecondsOnlyForProfileUse() - iCurSystemTime)..'; Brain count='..aiBrain[M27UnitInfo.refiPathingCheckCount]..'; Brain total time='..aiBrain[M27UnitInfo.refiPathingCheckTime]) end
 ```
 
-As a result, the value was different for all players. And as that value was used in a condition, the logic that was being run was different for all players too. As a consequence the game desynced.
+As a result, the value was different for all players. The logic that was being run was different for all players as that value is stored and used in conditions. As a consequence: the game desynced!
