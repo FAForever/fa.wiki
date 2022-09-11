@@ -128,7 +128,7 @@ Every player has to vote, but only those that are allied should be able to vote.
 
 ### `GetSystemTimeSecondsOnlyForProfileUse` 
 
-The function returns a number that represents how long the simulation has been running with very high precision. As the name implies, it is often used for profiling, or for benchmarking. As an example, all [benchmarks](https://github.com/FAForever/fa/tree/deploy/fafdevelop/lua/benchmarking/benchmarks) available in the repository make use of this function. The return value depends on how fast your computer is, and that sounds like trouble. The function was used in an attempt to improve the performance in M27ai, made by Maudlin. You can find all the changes in [#20](https://github.com/maudlin27/M27AI/pull/20). 
+The function returns a number that represents how long the simulation has been running with very high precision. As the name implies, it is often used for profiling, or for benchmarking. As an example, all [benchmarks](https://github.com/FAForever/fa/tree/deploy/fafdevelop/lua/benchmarking/benchmarks) available in the repository make use of this function. The return value depends on how fast your computer is, and that sounds like trouble. The function was used in an attempt to improve the performance in M27ai, made by Maudlin. You can find all the changes in [#20 (maudlin27/M27AI)](https://github.com/maudlin27/M27AI/pull/20). 
 
 ```lua
 oPathingUnit[M27UnitInfo.refiPathingCheckTime] = (oPathingUnit[M27UnitInfo.refiPathingCheckTime] or 0) + (GetSystemTimeSecondsOnlyForProfileUse() - iCurSystemTime)
