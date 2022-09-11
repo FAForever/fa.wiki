@@ -92,11 +92,11 @@ With a different order, different fabricators where disabled (or enabled) for ea
 
 ## Game functions that can desync
 
-Not all functions available in the simulation are safe to use. In particular incorrect use of [engine functions]() can be a cause for desyncs. 
+Not all functions available in the simulation are safe to use. In particular incorrect use of [engine functions](https://github.com/FAForever/fa/blob/deploy/fafdevelop/engine/Sim.lua) can be a cause for desyncs. 
 
 ### `GetFocusArmy` 
 
-The function returns a number that represents the army that we are playing. This value is different for all players. This immediately sounds like trouble, and we can into this issue when implemented the recall behavior. You can find all the changes in [#4203](https://github.com/FAForever/fa/pull/4203). The behavior works with a voting process:
+The function returns a number that represents the army that we are playing. This value is different for all players. This immediately sounds like trouble, and we can into this when we implemented the recall behavior. You can find all the changes in [#4203](https://github.com/FAForever/fa/pull/4203). The behavior works with a voting process:
 
 ```lua
 local function ArmyVoteRecall(army, vote, lastVote)
@@ -128,4 +128,14 @@ Every player has to vote, but only those that are allied should be able to vote.
 
 ### `GetSystemTimeSecondsOnlyForProfileUse` 
 
+The function returns a number that represents how long the simulation has been running with very high precision. As the name implies, it is often used for profiling, or for benchmarking. As an example, all [benchmarks](https://github.com/FAForever/fa/tree/deploy/fafdevelop/lua/benchmarking/benchmarks) available in the repository make use of this function. The return value depends on how fast your computer is, and that sounds like trouble. The function was used in an attempt to improve the performance in M27ai, made by Maudlin. You can find all the changes in [#20](https://github.com/maudlin27/M27AI/pull/20). 
 
+```lua
+oPathingUnit[M27UnitInfo.refiPathingCheckTime] = (oPathingUnit[M27UnitInfo.refiPathingCheckTime] or 0) + (GetSystemTimeSecondsOnlyForProfileUse() - iCurSystemTime)
+aiBrain[M27UnitInfo.refiPathingCheckTime] = (aiBrain[M27UnitInfo.refiPathingCheckTime] or 0) + (GetSystemTimeSecondsOnlyForProfileUse() - iCurSystemTime)
+aiBrain[M27UnitInfo.refiPathingCheckCount] = (aiBrain[M27UnitInfo.refiPathingCheckCount] or 0) + 1
+if (GetSystemTimeSecondsOnlyForProfileUse() - iCurSystemTime) > 0.3 then bDebugMessages = true end --Retain for audit trail - to show significant pathing related freezes we have had
+if bDebugMessages == true then LOG(sFunctionRef..': GameTime='..GetGameTimeSeconds()..'; bHaveChangedPathing='..tostring(bHaveChangedPathing)..'; Time taken='..(GetSystemTimeSecondsOnlyForProfileUse() - iCurSystemTime)..'; Brain count='..aiBrain[M27UnitInfo.refiPathingCheckCount]..'; Brain total time='..aiBrain[M27UnitInfo.refiPathingCheckTime]) end
+```
+
+As a result, the value was different for all players. And as that value was used in a condition, the logic that was being run was different for all players too. As a consequence the game desynced.
