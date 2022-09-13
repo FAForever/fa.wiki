@@ -2,9 +2,19 @@
 
 In Supreme Commander the game runs the same simulation on every computer. The simulation needs to be in sync in order for everyone to be able to play a game. This is by default not a trivial task, as an example: if you work with [floating numbers](https://www.baeldung.com/cs/floating-point-numbers-inaccuracy) a simulation can already diverge across systems if it runs long enough. Luckily, the implementation used in Supreme Commander is robust. In general it is difficult to desync a game. Yet, sometimes it can happen that while writing code you end up writing something that can desync. We'll discuss some patterns and functions that seem fine on the surface, but if used incorrectly can cause desyncs.
 
-## Lua statements that can desync
+The scope of this topic is slightly expanded to include reasons of desyncs outside of programming.
 
-### Table keys
+## Non-programming related issues that can desync
+
+### Out of sync source files
+
+By far the most likely cause when players desync: their source files do not match up. Before you start debugging it is critical to make sure that the people that reported the desync guarantee you that they're using the same source files.
+
+## Programming patterns that can desync
+
+###  Lua statements
+
+####  Table keys
 
 The [documentation on Lua tables](https://lua-users.org/wiki/TablesTutorial) mentions that every value except for `nil` can be used as a table key. A table internally works with hashes. Every value that is being passed in is turned into a hash. This process is called hashing, and is often used in combination with a hash table. The conversion of a value to a hash is [cryptically](https://www.lua.org/source/5.3/ltable.c.html#mainposition) available for us to see in the source code of Lua. 
 
@@ -90,11 +100,11 @@ end,
 
 With a different order, different fabricators where disabled (or enabled) for each player. As a result the game desyncs the moment a player has more than two fabricators. We adjusted this in [#3838](https://github.com/FAForever/fa/pull/3838/files), where instead of using the table itself as a key we use `EntityId` as a key - a unique value that is assigned to all entities.
 
-## Game functions that can desync
+### Game functions that can desync
 
 Not all functions available in the simulation are safe to use. In particular incorrect use of [engine functions](https://github.com/FAForever/fa/blob/deploy/fafdevelop/engine/Sim.lua) can be a cause for desyncs. 
 
-### `GetFocusArmy` 
+#### `GetFocusArmy` 
 
 The function returns a number that represents the army that we are playing. This value is different for all players. This immediately sounds like trouble, and we can into this when we implemented the recall behavior. You can find all the changes in [#4203](https://github.com/FAForever/fa/pull/4203). The behavior works with a voting process:
 
@@ -126,7 +136,7 @@ end
 
 Every player has to vote, but only those that are allied should be able to vote. Therefore an early exit was introduced. Yet, at the end of a function there was a block of code that was relevant for all players: processing the results of the vote! As a consequence, the game desynced when recalling. This was fixed before merging the pull request by processing the block of code before the early exit is processed.
 
-### `GetSystemTimeSecondsOnlyForProfileUse` 
+#### `GetSystemTimeSecondsOnlyForProfileUse` 
 
 The function returns a number that represents how long the simulation has been running with very high precision. As the name implies, it is often used for profiling, or for benchmarking. As an example, all [benchmarks](https://github.com/FAForever/fa/tree/deploy/fafdevelop/lua/benchmarking/benchmarks) available in the repository make use of this function. The return value depends on how fast your computer is, and that sounds like trouble. The function was used in an attempt to improve the performance in M27ai, made by Maudlin. You can find all the changes in [#20 (maudlin27/M27AI)](https://github.com/maudlin27/M27AI/pull/20). 
 
