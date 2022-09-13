@@ -48,18 +48,8 @@ We ran into this issue when we were implementing the automated fabricator behavi
 
 ```lua
 AddEnabledEnergyExcessEntity = function (self, entity)
-    self.EnergyExcessUnitsEnabled[entity] = true  -- <-- by memory reference
-    self.EnergyExcessUnitsDisabled[entity] = nil  -- <-- by memory reference
-end,
-
-AddDisabledEnergyExcessEntity = function (self, entity)
-    self.EnergyExcessUnitsEnabled[entity] = nil   -- <-- by memory reference
-    self.EnergyExcessUnitsDisabled[entity] = true -- <-- by memory reference
-end,
-
-RemoveEnergyExcessEntity = function (self, entity)
-    self.EnergyExcessUnitsEnabled[entity] = nil  
-    self.EnergyExcessUnitsDisabled[entity] = nil 
+    self.EnergyExcessUnitsEnabled[entity] = true  -- <-- by memory reference, not the same for all players!
+    self.EnergyExcessUnitsDisabled[entity] = nil  -- <-- by memory reference, not the same for all players!
 end,
 ```
 
