@@ -88,11 +88,11 @@ One has to wonder however: why do we need that table at all? The table is not re
 
 ### Cache the hash operation
 
-When tables are required we often end up running the same hashing operations multiple times. These are not cached - and as we know now the hashing operation is relatively expensive. We'll use two examples here:
+When tables are required we often end up running the same hashing operations multiple times. These are not cached by Lua - and as we know now the hashing operation is has a price tag. We'll use two examples here:
 
 - (1) Changes related to the function `Heapify` as done by [#4399](https://github.com/FAForever/fa/pull/4399).
 
-The function allows us to restore the heap property where values are stored in a specific order. A heap is a data structure that acts like a priority queue. It is used for path finding. These changes are a great example of caching the hash operation. For ease of understanding we'll put the changes next to each other.
+The function allows us to restore the heap property where values are stored in a specific order. A heap is a data structure that acts like a priority queue. It is used for path finding. These changes are a great example of caching the hash operation as the performance of the code improved by more than 60%! For ease of understanding we'll put the changes next to each other. We highly recommend you to carefully observe them.
 
 <table>
 <tr>
@@ -134,6 +134,7 @@ end,
 
 ```lua
 Heapify = function(self)
+    -- cache of often used table entries
     local heap = self.Heap
     local heap_size = self.HeapSize
 
@@ -169,5 +170,10 @@ end,
 </tr>
 </table>
 
-- (2) 
+You may notice that there are other changes too - Zjonn [mentioned](https://github.com/FAForever/fa/pull/4399#discussion_r1024536111) that primarily caching the hash operations were responsible for the performance improvements. This is a relatively simple change and is safe when:
+
+- The value you cache is read only
+- The value you cache is a table, as these are passed by reference
+
+- (2) Changes related to caching categories computations, 
 
