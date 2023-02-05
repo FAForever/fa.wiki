@@ -2,7 +2,7 @@ Everything written in this article completely depends on your Lua environment. T
 
 # A table
 
-A Lua table consists of two parts: an array part and a hash part. This is best explained in chapter 4 of [The implementation of Lua 5.0](http://www.lua.org/doc/jucs05.pdf). We'll use the same terminology as the paper and we'll assume you've read chapter 4 on how a table works internally. The remainder of the paper is interesting, but not required when reading this article.
+A Lua table consists of three parts: a header, an array part and a hash part. This is best explained in chapter 4 of [The implementation of Lua 5.0](http://www.lua.org/doc/jucs05.pdf). We'll use the same terminology as the paper and we'll assume you've read chapter 4 on how a table works internally. The remainder of the paper is interesting, but not required when reading this article.
 
 Some table functions only interact with the array part. We'll summarize a non-exhaustive list:
 
