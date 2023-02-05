@@ -19,9 +19,9 @@ Other table functions that operate on both parts:
 - (6) `table.getsize`
 - (7) `table.empty`
 
-We mention this because these functions may not act as you'd expect if you do not know the distinction. As an example: `table.getn` does not take into account elements in the hash part, and may therefore be inaccurate.
+We mention this because these functions may not act as you'd expect if you do not know the distinction. As an example: `table.getn` does not take into account elements in the hash part, and may therefore be inaccurate if you expect them to be included.
 
-## A comparison
+### A comparison
 
 A Lua table is an expensive data structure in comparison to data structures available in other languages. The header consumes 40 bytes, regardless of whether the table has any elements in it. Each element in the array part consumes 8 bytes. Each element in the hash part consumes 20 bytes. 
 
@@ -43,6 +43,51 @@ local vector1 = { 0, 0 }
 local vector2 = { x = 0, y = 0 }
 ```
 
-This initial comparison on a simple data structure shows the overhead of Lua tables: in comparison to a struct in `c` a Lua table can occupy up to 10 times the amount of memory. A consequence of this is that we need to be careful how and when we use tables. 
+This initial comparison on a simple data structure shows the memory overhead of Lua tables: in comparison to a struct in `c` a Lua table can occupy up to 10 times the amount of memory. A consequence of this is that we need to be careful how and when we use tables. 
 
-## 
+### Details on the hash part
+
+### Details on a hash operation
+
+## Performance tricks
+
+### A warning
+
+Before you continue it is important to understand that you should only try and optimize code when it meets the following conditions:
+
+- (1) **The code needs to be functional**: you can't optimize code that either doesn't exist, or code that is incomplete. Any attempt at optimizing before the code is functional is premature.
+- (2) **The (functionality of the) code needs to be testable**: you'll introduce significant changes to your code in order to optimize it. This will introduce bugs. It is therefore vital to be able to continuously test your changes as you progress. 
+- (3) **The (performance criteria of the) code needs to be measurable**: no matter how good you (think you) are, if you can't measure it then you're blind. And if you're blind then you may be spending a lot of time on something that is irrelevant.
+
+This is best explained in the [explainer](https://www.explainxkcd.com/wiki/index.php/1691:_Optimization) of premature performance improvements by [xkcd](https://xkcd.com/1691/). This article won't help you (1). For (2) you can think in terms of being able to run the sequence you're trying to optimize by pressing a button. And for (3) you can measure time using the global `GetSystemTimeSecondsOnlyForProfileUse` and you can measure the (complete) size of a table using the function `ToBytes` as introduced by [#4523](https://github.com/FAForever/fa/pull/4523). 
+
+### Do not use tables
+
+Often tables are used not because they are strictly required, but because they help us structure our code.  We'll use two examples here:
+
+- (1) Changes related to the function `CalculateBallisticAcceleration`, as done by [#4064](https://github.com/FAForever/fa/issues/4064)
+
+The function allows bombers to properly compute their bomb trajectory. It is a perfect example of this behavior where the author used tables for their semantics: it naturally groups values together. As a few examples:
+
+- `local proj = {pos=projectile:GetPosition(), vel=VMult(Vector(launcher:GetVelocity()), 10)}`
+- `local dist = {pos=XZDist(proj.pos, target.pos), vel=XZDist(proj.vel, target.vel)}`
+- `target.tpos = {target.pos[1] + time * target.vel[1], 0, target.pos[3] + time * target.vel[3]}`
+
+As a consequence the author is allocating a lot of memory that is not strictly required. And all of this memory is used once, just to throw it away again. It is a good example of table trashing. The refactored code removes these semantics and instead uses more locals. As an example:
+
+```lua
+local time = distPos / distVel
+local targetNewPosX = targetPosX + time * targetVelX
+local targetNewPosZ = targetPosZ + time * targetVelZ
+local targetNewPosY = GetSurfaceHeight(targetNewPosX, targetNewPosZ)
+```
+
+- (2) Changes related to the function `RotateTowardsEnemy`, as done by [f1bdf61](https://github.com/FAForever/fa/commit/f1bdf6105965af3ff79ee293a6a38f1fbf44ffd9) and [30cf907](https://github.com/FAForever/fa/commit/30cf907353323587f31f7b70fe86ad7f716faff4)
+
+The function allows point defense to rotate towards the nearest threat as they are created. It is another great example of this behavior where the author noticed that the complexity of the function was higher than it could be. In turn, the code is refactored and the result can be found in [f1bdf61](https://github.com/FAForever/fa/commit/f1bdf6105965af3ff79ee293a6a38f1fbf44ffd9). Each 'better' threat would run the `MakeTarget` function with its sole purpose to return a new table. Each table uses 3 hash entries and therefore we're allocating 120 byte tables for each 'better' threat! A few months later the same author noticed this issue and refactored it into [30cf907](https://github.com/FAForever/fa/commit/30cf907353323587f31f7b70fe86ad7f716faff4): instead of allocating a new table for each threat the same table is re-used. 
+
+One has to wonder however: why do we need that table at all? The target is not returned and therefore only used within the scope of the function. We might as well declare three locals - like we did with the first example. It would save dozens of hash operations too, which coincidentally is our next topic 😄 !
+
+### Cache the hash operation
+
+
