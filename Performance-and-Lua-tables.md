@@ -51,8 +51,6 @@ This initial comparison on a simple data structure shows the memory overhead of 
 
 ## Performance tricks
 
-### A warning
-
 Before you continue it is important to understand that you should only try and optimize code when it meets the following conditions:
 
 - (1) **The code needs to be functional**: you can't optimize code that either doesn't exist, or code that is incomplete. Any attempt at optimizing before the code is functional is premature.
@@ -61,11 +59,11 @@ Before you continue it is important to understand that you should only try and o
 
 This is best explained in the [explainer](https://www.explainxkcd.com/wiki/index.php/1691:_Optimization) of premature performance improvements by [xkcd](https://xkcd.com/1691/). This article won't help you (1). For (2) you can think in terms of being able to run the sequence you're trying to optimize by pressing a button. And for (3) you can measure time using the global `GetSystemTimeSecondsOnlyForProfileUse` and you can measure the (complete) size of a table using the function `ToBytes` as introduced by [#4523](https://github.com/FAForever/fa/pull/4523). 
 
-### I. Do not use tables
+### Do not use tables
 
 Often tables are used not because they are strictly required, but because they help us structure our code.  We'll use two examples here:
 
-- (1) Changes related to the function `CalculateBallisticAcceleration`, as done by [#4064](https://github.com/FAForever/fa/issues/4064)
+- Changes related to the function `CalculateBallisticAcceleration`, as done by [#4064](https://github.com/FAForever/fa/issues/4064)
 
 The function allows bombers to properly compute their bomb trajectory. It is a perfect example of this behavior where the author used tables for their semantics: it naturally groups values together. As a few examples:
 
@@ -82,12 +80,94 @@ local targetNewPosZ = targetPosZ + time * targetVelZ
 local targetNewPosY = GetSurfaceHeight(targetNewPosX, targetNewPosZ)
 ```
 
-- (2) Changes related to the function `RotateTowardsEnemy`, as done by [f1bdf61](https://github.com/FAForever/fa/commit/f1bdf6105965af3ff79ee293a6a38f1fbf44ffd9) and [30cf907](https://github.com/FAForever/fa/commit/30cf907353323587f31f7b70fe86ad7f716faff4)
+- Changes related to the function `RotateTowardsEnemy`, as done by [f1bdf61](https://github.com/FAForever/fa/commit/f1bdf6105965af3ff79ee293a6a38f1fbf44ffd9) and [30cf907](https://github.com/FAForever/fa/commit/30cf907353323587f31f7b70fe86ad7f716faff4)
 
 The function allows point defense to rotate towards the nearest threat as they are created. It is another great example of this behavior where the author noticed that the complexity of the function was higher than it could be. In turn, the code is refactored and the result can be found in [f1bdf61](https://github.com/FAForever/fa/commit/f1bdf6105965af3ff79ee293a6a38f1fbf44ffd9). Each 'better' threat would run the `MakeTarget` function with its sole purpose to return a new table. Each table uses 3 hash entries and therefore we're allocating 120 byte tables for each 'better' threat! A few months later the same author noticed this issue and refactored it into [30cf907](https://github.com/FAForever/fa/commit/30cf907353323587f31f7b70fe86ad7f716faff4): instead of allocating a new table for each threat the same table is re-used. 
 
 One has to wonder however: why do we need that table at all? The table is not returned and therefore only used within the scope of the function. We might as well declare three locals - like we did with the first example. It would save dozens of hash operations too, which coincidentally is our next topic 😄 !
 
-### II. Cache the hash operation
+### Cache the hash operation
 
+When tables are required we often end up running the same hashing operations multiple times. These are not cached - and as we know now the hashing operation is relatively expensive. We'll use two examples here:
+
+- (1) Changes related to the function `Heapify` as done by [#4399](https://github.com/FAForever/fa/pull/4399).
+
+The function allows us to restore the heap property where values are stored in a specific order. A heap is a data structure that acts like a priority queue. It is used for path finding. These changes are a great example of caching the hash operation. For ease of understanding we'll put the changes next to each other.
+
+<table>
+<tr>
+<td> No caching </td> <td> Caching </td>
+</tr>
+<tr>
+<td> 
+
+```lua
+Heapify = function(self)
+    local index = 1
+    local left = self:ToLeftChild(index)
+    local right = self:ToRightChild(index)
+
+    while self.Heap[left] do
+        local min = left
+
+        if self.Heap[right] and 
+            (self.Heap[right].TotalCosts < self.Heap[left].TotalCosts) 
+        then
+            min = right
+        end
+        
+        if self.Heap[min].TotalCosts > self.Heap[index].TotalCosts then
+            return
+        end
+
+        self:Swap(index, min)
+
+        index = min
+        left = self:ToLeftChild(index)
+        right = self:ToRightChild(index)
+    end
+end,
+```
+
+</td>
+<td>
+
+```lua
+Heapify = function(self)
+    local heap = self.Heap
+    local heap_size = self.HeapSize
+
+    local index = 1
+    local left = 2 * index
+    local right = 2 * index + 1
+
+    while left <= heap_size do
+        local min = left
+
+        if heap[right] and 
+            (heap[right].TotalCosts < heap[left].TotalCosts) 
+        then
+            min = right
+        end
+
+        if heap[min].TotalCosts > heap[index].TotalCosts then
+            return
+        end
+
+        local tmp = heap[min]
+        heap[min] = heap[index]
+        heap[index] = tmp
+
+        index = min
+        left = 2 * index
+        right = 2 * index + 1
+    end
+end,
+```
+
+</td>
+</tr>
+</table>
+
+- (2) 
 
