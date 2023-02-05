@@ -95,7 +95,7 @@ The hash part is accessed using keys. This can be anything but `nil`, usually th
 
 As a programmer you do not need to know how the Lua environment returns the value that belongs to a key. But you do need to understand that there is a cost involved. Each element consumes 20 bytes in the hash part. Accessing the hash part involves a hash operation: a function that converts the key (a string) to a number.
 
-A hash operation occurs each time you write a `.` or a key between square brackets `[]` when the key is not in the array part. Usually this is the case when the key is not a number. As a few examples, where `^` indicates a hash operation:
+A hash operation occurs each time you write a `.` or a key between square brackets `[]` when the key is not in the array part. Usually this is the case when the key is not a number. As a few examples:
 
 ```lua
 local mesh = self.Blueprint.Display.Mesh
@@ -107,6 +107,8 @@ local cats = categories.TECH1 * categories.UEF * categories.STRUCTURE
 local ui = self._visible["Horz"]
 --             ^        ^^^^^^^^ -> two hash operations
 ```
+
+All of these table accesses have the cost mentioned earlier.
 
 ### Perspective on memory
 
@@ -130,7 +132,7 @@ local vector1 = { 0, 0 }
 local vector2 = { x = 0, y = 0 }
 ```
 
-This initial comparison on a simple data structure shows the memory overhead of Lua tables: in comparison to a struct in `c` a Lua table can occupy up to 10 times the amount of memory. A consequence of this is that we need to be careful how and when we use tables. We'll 
+This initial comparison on a simple data structure shows the memory overhead of Lua tables: in comparison to a struct in `c` a Lua table can occupy up to 10 times the amount of memory. A consequence of this is that we need to be careful how and when we use tables.
 
 ## Performance tricks
 
