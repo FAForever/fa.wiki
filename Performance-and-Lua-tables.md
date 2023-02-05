@@ -177,3 +177,9 @@ You may notice that there are other changes too - Zjonn [mentioned](https://gith
 
 - (2) Changes related to caching categories computations, 
 
+### Re-using tables
+
+### Abusing tables
+
+
+
