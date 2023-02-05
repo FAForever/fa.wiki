@@ -136,29 +136,31 @@ local vector2 = { x = 0, y = 0 }
 
 This initial comparison on a simple data structure shows the memory overhead of Lua tables: in comparison to a struct in `c` a Lua table can occupy up to 10 times the amount of memory. A consequence of this is that we need to be careful how and when we use tables.
 
-# Performance tricks
+# Performance and Lua tables
 
-Before you continue it is important to understand that you should only try and optimize code when it meets the following conditions:
+Throughout this section we'll use examples to clarify the techniques you can apply to improve the performance of Lua code that work with tables. We'll use commits and pull requests as examples: they show you what changes we made to write code that achieves the same, but with (a lot) less overhead. 
+
+Before you apply these techniques it is important to understand that you should only try and optimize code when it meets the following conditions:
 
 - (1) **The code needs to be functional**: you can't optimize code that either doesn't exist, or code that is incomplete. Any attempt at optimizing before the code is functional is premature.
 - (2) **The (functionality of the) code needs to be testable**: you'll introduce significant changes to your code in order to optimize it. This will introduce bugs. It is therefore vital to be able to continuously test your changes as you progress. 
 - (3) **The (performance criteria of the) code needs to be measurable**: no matter how good you (think you) are, if you can't measure it then you're blind. And if you're blind then you may be spending a lot of time on something that is irrelevant.
 
-This is best explained in the [explainer](https://www.explainxkcd.com/wiki/index.php/1691:_Optimization) of premature performance improvements by [xkcd](https://xkcd.com/1691/). This article won't help you (1). For (2) you can think in terms of being able to run the sequence you're trying to optimize by pressing a button. And for (3) you can measure time using the global `GetSystemTimeSecondsOnlyForProfileUse` and you can measure the (complete) size of a table using the function `ToBytes` as introduced by [#4523](https://github.com/FAForever/fa/pull/4523). 
+This is best explained in the [explainer](https://www.explainxkcd.com/wiki/index.php/1691:_Optimization) of premature performance improvements by [xkcd](https://xkcd.com/1691/). This article can not help you achieve point (1) above. For point (2) you can think in terms of being able to run the sequence you're trying to optimize by pressing a button. And for point (3) you can measure time using the global `GetSystemTimeSecondsOnlyForProfileUse` and you can measure the (complete) size of a table using the function `ToBytes` as introduced by [#4523](https://github.com/FAForever/fa/pull/4523). 
 
 ## 1. Only use tables when it is required
 
 Often tables are used not because they are strictly required, but because they help us structure our code.  We'll use two examples here:
 
-- Changes related to the function `CalculateBallisticAcceleration`, as done by [#4064](https://github.com/FAForever/fa/issues/4064)
+- - Changes related to the function `CalculateBallisticAcceleration`, as done by [#4064](https://github.com/FAForever/fa/issues/4064)
 
-The function allows bombers to properly compute their bomb trajectory. It is a perfect example of this behavior where the author used tables for their semantics: it naturally groups values together. As a few examples:
+The function allows bombers to properly compute their bomb trajectory. It is a perfect example of this behavior where the author used tables for their semantics: it naturally groups values together but functionally it is not required. As a few examples, take these local definitions:
 
 - `local proj = {pos=projectile:GetPosition(), vel=VMult(Vector(launcher:GetVelocity()), 10)}`
 - `local dist = {pos=XZDist(proj.pos, target.pos), vel=XZDist(proj.vel, target.vel)}`
 - `target.tpos = {target.pos[1] + time * target.vel[1], 0, target.pos[3] + time * target.vel[3]}`
 
-As a consequence the author is allocating a lot of memory that is not strictly required. And all of this memory is used once, just to throw it away again. It is a good example of table trashing. The refactored code removes these semantics and instead uses more locals. As an example:
+These definitions do not leave the scope of the function (they are not returned). Their size is constant - it does not depend on an input parameter. Therefore they solely have a semantic purpose. But technically we allocate various tables, use them once or twice, and then throw them at the garbage collector again. It is a good example of table trashing. The refactored code removes these semantics and instead uses more locals. As an example:
 
 ```lua
 local time = distPos / distVel
@@ -167,7 +169,9 @@ local targetNewPosZ = targetPosZ + time * targetVelZ
 local targetNewPosY = GetSurfaceHeight(targetNewPosX, targetNewPosZ)
 ```
 
-- Changes related to the function `RotateTowardsEnemy`, as done by [f1bdf61](https://github.com/FAForever/fa/commit/f1bdf6105965af3ff79ee293a6a38f1fbf44ffd9) and [30cf907](https://github.com/FAForever/fa/commit/30cf907353323587f31f7b70fe86ad7f716faff4)
+The refactored function no longer uses tables semantically. By doing so it saves almost a kilobyte worth of memory every time this function is called.
+
+- - Changes related to the function `RotateTowardsEnemy`, as done by [f1bdf61](https://github.com/FAForever/fa/commit/f1bdf6105965af3ff79ee293a6a38f1fbf44ffd9) and [30cf907](https://github.com/FAForever/fa/commit/30cf907353323587f31f7b70fe86ad7f716faff4)
 
 The function allows point defense to rotate towards the nearest threat as they are created. It is another great example of this behavior where the author noticed that the complexity of the function was higher than it could be. In turn, the code is refactored and the result can be found in [f1bdf61](https://github.com/FAForever/fa/commit/f1bdf6105965af3ff79ee293a6a38f1fbf44ffd9). Each 'better' threat would run the `MakeTarget` function with its sole purpose to return a new table. Each table uses 3 hash entries and therefore we're allocating 120 byte tables for each 'better' threat! A few months later the same author noticed this issue and refactored it into [30cf907](https://github.com/FAForever/fa/commit/30cf907353323587f31f7b70fe86ad7f716faff4): instead of allocating a new table for each threat the same table is re-used. 
 
