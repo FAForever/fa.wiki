@@ -2,7 +2,7 @@
 
 Everything written in this article completely depends on your Lua environment. This article is specifically written for the Lua environment of Supreme Commander: Forged Alliance. 
 
-## A Lua table
+## A table
 
 A Lua table consists of two parts: an array part and a hash part. This is best explained in chapter 4 of [The implementation of Lua 5.0](http://www.lua.org/doc/jucs05.pdf). We'll use the same terminology as the paper and we'll assume you've read at least that chapter.
 
@@ -21,7 +21,7 @@ Other table functions that operate on both parts:
 
 We mention this because these functions may not act as you'd expect if you do not know the distinction. As an example: `table.getn` does not take into account elements in the hash part, and may therefore be inaccurate.
 
-## Comparison to create perspective
+## A comparison
 
 A Lua table is an expensive data structure in comparison to data structures available in other languages. The header consumes 40 bytes, regardless of whether the table has any elements in it. Each element in the array part consumes 8 bytes. Each element in the hash part consumes 20 bytes. 
 
