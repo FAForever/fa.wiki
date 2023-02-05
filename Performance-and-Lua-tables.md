@@ -4,7 +4,7 @@ Everything written in this article completely depends on your Lua environment. T
 
 ## A table
 
-A Lua table consists of two parts: an array part and a hash part. This is best explained in chapter 4 of [The implementation of Lua 5.0](http://www.lua.org/doc/jucs05.pdf). We'll use the same terminology as the paper and we'll assume you've read at least that chapter.
+A Lua table consists of two parts: an array part and a hash part. This is best explained in chapter 4 of [The implementation of Lua 5.0](http://www.lua.org/doc/jucs05.pdf). We'll use the same terminology as the paper and we'll assume you've read chapter 4 on how a table works internally. The remainder of the paper is interesting, but not required when reading this article.
 
 Some table functions only interact with the array part. We'll summarize a non-exhaustive list:
 
@@ -21,9 +21,96 @@ Other table functions that operate on both parts:
 
 We mention this because these functions may not act as you'd expect if you do not know the distinction. As an example: `table.getn` does not take into account elements in the hash part, and may therefore be inaccurate if you expect them to be included.
 
-### A comparison
+### Array part
 
-A Lua table is an expensive data structure in comparison to data structures available in other languages. The header consumes 40 bytes, regardless of whether the table has any elements in it. Each element in the array part consumes 8 bytes. Each element in the hash part consumes 20 bytes. 
+The array part is accessed using numbers. When populating the array part you need to write them sequentially. As an example:
+
+<table>
+<tr>
+<td> Inline </td> <td> Using `table.insert` </td> <td> Manual approach </td> <td> Manual approach with a mistake </td>
+</tr>
+<tr>
+<td> 
+
+```lua
+local a = { 
+    'array', 
+    'array', 
+    'array', 
+    'array',
+    'array'
+}
+LOG(debug.allocatedsize(a)) 
+-- > 40 + 40 = 80 bytes
+```
+
+</td>
+<td> 
+
+```lua
+local a = { }
+table.insert(a, 'array')
+table.insert(a, 'array')
+table.insert(a, 'array')
+table.insert(a, 'array')
+table.insert(a, 'array')
+LOG(debug.allocatedsize(a)) 
+-- > 40 + 40 = 80 bytes
+```
+
+</td>
+<td>
+
+```lua
+local a = { }
+a[1] = 'array'
+a[2] = 'array'
+a[3] = 'array'
+a[4] = 'array'
+a[5] = 'array'
+LOG(debug.allocatedsize(a)) 
+-- > 40 + 40 = 80 bytes
+```
+
+</td>
+<td>
+
+```lua
+local a = { }
+a[1] = 'array'
+a[2] = 'array'
+-- note that a[3] is missing
+a[4] = 'hash'
+a[5] = 'hash'
+LOG(debug.allocatedsize(a)) 
+-- > 40 + 16 + 80 = 136 bytes
+```
+</table>
+
+This is why `table.insert` exists: it guarantees that the array part is populated sequentially and that the value is stored in the array part. The array part acts like an array from a language like `c`. Each element consumes 8 bytes in the array part. Accessing the array part is almost as fast as it is in `c`.
+
+### Hash part
+
+The hash part is accessed using keys. This can be anything but `nil`, usually they are strings. Note that using tables or functions as keys will desync the game. They use their memory reference as their key, which is different for each player. As a result the order of a for loop is no longer in sync. For the programmer the hash part acts as a key-value map: you give it a key and the table returns you a value.
+
+As a programmer you do not need to know how the Lua environment returns the value that belongs to a key. But you do need to understand that there is a cost involved. Each element consumes 20 bytes in the hash part. Accessing the hash part involves a hash operation: a function that converts the key (a string) to a number.
+
+A hash operation occurs each time you write a `.` or a key between square brackets `[]` when the key is not in the array part. Usually this is the case when the key is not a number. As a few examples, where `^` indicates a hash operation:
+
+```lua
+local mesh = self.Blueprint.Display.Mesh
+--               ^         ^       ^     -> three hash operations
+
+local cats = categories.TECH1 * categories.UEF * categories.STRUCTURE
+--                     ^                  ^                ^          -> three hash operations
+
+local ui = self._visible["Horz"]
+--             ^        ^^^^^^^^ -> two hash operations
+```
+
+### Perspective on memory
+
+A Lua table is an expensive data structure in comparison to data structures available in other languages. The header consumes 40 bytes, regardless of whether the table has any elements in it. Each element in the array part consumes 8 bytes. Each element in the hash part consumes 20 bytes.
 
 We'll make a comparison to create a perspective on how much more expensive these data structures are. For simplicity we'll start our comparison with structs from C. We'll start with a data structure that represents a vector or a point. Such a data structure has two entries, one for each axis.
 
@@ -43,11 +130,7 @@ local vector1 = { 0, 0 }
 local vector2 = { x = 0, y = 0 }
 ```
 
-This initial comparison on a simple data structure shows the memory overhead of Lua tables: in comparison to a struct in `c` a Lua table can occupy up to 10 times the amount of memory. A consequence of this is that we need to be careful how and when we use tables. 
-
-### Details on the hash part
-
-### Details on a hash operation
+This initial comparison on a simple data structure shows the memory overhead of Lua tables: in comparison to a struct in `c` a Lua table can occupy up to 10 times the amount of memory. A consequence of this is that we need to be careful how and when we use tables. We'll 
 
 ## Performance tricks
 
