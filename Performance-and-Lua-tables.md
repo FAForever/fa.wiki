@@ -4,7 +4,7 @@ Everything written in this article completely depends on your Lua environment. T
 
 A Lua table consists of three parts: a header, an array part and a hash part. The header is required for managing the table. It consumes 40 bytes. We'll use this section to provide context to the array part and the hash part of the table. 
 
-For more details we highly recommend you to read chapter 4 (starting at page 7) of [The implementation of Lua 5.0](http://www.lua.org/doc/jucs05.pdf).
+For more details we highly recommend you to read chapter 4 of [The implementation of Lua 5.0](http://www.lua.org/doc/jucs05.pdf).
 
 ## Array part
 
