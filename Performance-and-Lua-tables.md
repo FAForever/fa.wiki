@@ -146,7 +146,7 @@ Before you continue it is important to understand that you should only try and o
 
 This is best explained in the [explainer](https://www.explainxkcd.com/wiki/index.php/1691:_Optimization) of premature performance improvements by [xkcd](https://xkcd.com/1691/). This article won't help you (1). For (2) you can think in terms of being able to run the sequence you're trying to optimize by pressing a button. And for (3) you can measure time using the global `GetSystemTimeSecondsOnlyForProfileUse` and you can measure the (complete) size of a table using the function `ToBytes` as introduced by [#4523](https://github.com/FAForever/fa/pull/4523). 
 
-## Do not use tables
+## 1. Only use tables when it is required
 
 Often tables are used not because they are strictly required, but because they help us structure our code.  We'll use two examples here:
 
@@ -173,7 +173,7 @@ The function allows point defense to rotate towards the nearest threat as they a
 
 One has to wonder however: why do we need that table at all? The table is not returned and therefore only used within the scope of the function. We might as well declare three locals - like we did with the first example. It would save dozens of hash operations too, which coincidentally is our next topic 😄 !
 
-## Cache the hash operation
+## 2. Cache the hash operation
 
 When tables are required we often end up running the same hashing operations multiple times. These are not cached by Lua - and as we know now the hashing operation is has a price tag. We'll use two examples here:
 
