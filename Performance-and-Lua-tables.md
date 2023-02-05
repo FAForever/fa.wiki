@@ -86,7 +86,7 @@ local targetNewPosY = GetSurfaceHeight(targetNewPosX, targetNewPosZ)
 
 The function allows point defense to rotate towards the nearest threat as they are created. It is another great example of this behavior where the author noticed that the complexity of the function was higher than it could be. In turn, the code is refactored and the result can be found in [f1bdf61](https://github.com/FAForever/fa/commit/f1bdf6105965af3ff79ee293a6a38f1fbf44ffd9). Each 'better' threat would run the `MakeTarget` function with its sole purpose to return a new table. Each table uses 3 hash entries and therefore we're allocating 120 byte tables for each 'better' threat! A few months later the same author noticed this issue and refactored it into [30cf907](https://github.com/FAForever/fa/commit/30cf907353323587f31f7b70fe86ad7f716faff4): instead of allocating a new table for each threat the same table is re-used. 
 
-One has to wonder however: why do we need that table at all? The target is not returned and therefore only used within the scope of the function. We might as well declare three locals - like we did with the first example. It would save dozens of hash operations too, which coincidentally is our next topic 😄 !
+One has to wonder however: why do we need that table at all? The table is not returned and therefore only used within the scope of the function. We might as well declare three locals - like we did with the first example. It would save dozens of hash operations too, which coincidentally is our next topic 😄 !
 
 ### Cache the hash operation
 
