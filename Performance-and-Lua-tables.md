@@ -2,22 +2,7 @@ Everything written in this article completely depends on your Lua environment. T
 
 # A table
 
-A Lua table consists of three parts: a header, an array part and a hash part. This is best explained in chapter 4 of [The implementation of Lua 5.0](http://www.lua.org/doc/jucs05.pdf). We'll use the same terminology as the paper and we'll assume you've read chapter 4 on how a table works internally. The remainder of the paper is interesting, but not required when reading this article.
-
-Some table functions only interact with the array part. We'll summarize a non-exhaustive list:
-
-- (1) `table.insert`
-- (2) `table.getn`
-- (3) `table.random`
-- (4) `table.remove`
-- (5) `table.sort`
-
-Other table functions that operate on both parts:
-
-- (6) `table.getsize`
-- (7) `table.empty`
-
-We mention this because these functions may not act as you'd expect if you do not know the distinction. As an example: `table.getn` does not take into account elements in the hash part, and may therefore be inaccurate if you expect them to be included.
+A Lua table consists of three parts: a header, an array part and a hash part. The header is required for managing the table. It consumes 40 bytes. We'll use this section to provide context to the array part and the hash part of the table. For more details we highly recommend you to read chapter 4 (starting at page 7) of [The implementation of Lua 5.0](http://www.lua.org/doc/jucs05.pdf).
 
 ## Array part
 
@@ -108,7 +93,24 @@ local ui = self._visible["Horz"]
 
 All of these table accesses have the cost mentioned earlier.
 
-### Perspective on memory
+## Table functions
+
+Some table functions only interact with the array part. We'll summarize a non-exhaustive list:
+
+- (1) `table.insert`
+- (2) `table.getn`
+- (3) `table.random`
+- (4) `table.remove`
+- (5) `table.sort`
+
+Other table functions that operate on both parts:
+
+- (6) `table.getsize`
+- (7) `table.empty`
+
+We mention this because these functions may not act as you'd expect if you do not know the distinction. As an example: `table.getn` does not take into account elements in the hash part, and may therefore be inaccurate if you expect them to be included.
+
+## Table in memory
 
 A Lua table is an expensive data structure in comparison to data structures available in other languages. The header consumes 40 bytes, regardless of whether the table has any elements in it. Each element in the array part consumes 8 bytes. Each element in the hash part consumes 20 bytes.
 
