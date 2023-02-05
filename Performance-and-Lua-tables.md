@@ -175,8 +175,6 @@ You may notice that there are other changes too - Zjonn [mentioned](https://gith
 - The value you cache is read only
 - The value you cache is a table, as these are passed by reference
 
-- (2) Changes related to caching categories computations, 
-
 ### Re-using tables
 
 ### Abusing tables
