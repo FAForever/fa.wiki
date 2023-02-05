@@ -1,8 +1,6 @@
-# Lua tables - memory
-
 Everything written in this article completely depends on your Lua environment. This article is specifically written for the Lua environment of Supreme Commander: Forged Alliance. 
 
-## A table
+# A table
 
 A Lua table consists of two parts: an array part and a hash part. This is best explained in chapter 4 of [The implementation of Lua 5.0](http://www.lua.org/doc/jucs05.pdf). We'll use the same terminology as the paper and we'll assume you've read chapter 4 on how a table works internally. The remainder of the paper is interesting, but not required when reading this article.
 
@@ -21,7 +19,7 @@ Other table functions that operate on both parts:
 
 We mention this because these functions may not act as you'd expect if you do not know the distinction. As an example: `table.getn` does not take into account elements in the hash part, and may therefore be inaccurate if you expect them to be included.
 
-### Array part
+## Array part
 
 The array part is accessed using numbers. When populating the array part you need to write them sequentially. As an example:
 
@@ -89,7 +87,7 @@ LOG(debug.allocatedsize(a))
 
 This is why `table.insert` exists: it guarantees that the array part is populated sequentially and that the value is stored in the array part. The array part acts like an array from a language like `c`. Each element consumes 8 bytes in the array part. Accessing the array part is almost as fast as it is in `c`.
 
-### Hash part
+## Hash part
 
 The hash part is accessed using keys. This can be anything but `nil`, usually they are strings. Note that using tables or functions as keys will desync the game. They use their memory reference as their key, which is different for each player. As a result the order of a for loop is no longer in sync. For the programmer the hash part acts as a key-value map: you give it a key and the table returns you a value.
 
@@ -134,7 +132,7 @@ local vector2 = { x = 0, y = 0 }
 
 This initial comparison on a simple data structure shows the memory overhead of Lua tables: in comparison to a struct in `c` a Lua table can occupy up to 10 times the amount of memory. A consequence of this is that we need to be careful how and when we use tables.
 
-## Performance tricks
+# Performance tricks
 
 Before you continue it is important to understand that you should only try and optimize code when it meets the following conditions:
 
@@ -144,7 +142,7 @@ Before you continue it is important to understand that you should only try and o
 
 This is best explained in the [explainer](https://www.explainxkcd.com/wiki/index.php/1691:_Optimization) of premature performance improvements by [xkcd](https://xkcd.com/1691/). This article won't help you (1). For (2) you can think in terms of being able to run the sequence you're trying to optimize by pressing a button. And for (3) you can measure time using the global `GetSystemTimeSecondsOnlyForProfileUse` and you can measure the (complete) size of a table using the function `ToBytes` as introduced by [#4523](https://github.com/FAForever/fa/pull/4523). 
 
-### Do not use tables
+## Do not use tables
 
 Often tables are used not because they are strictly required, but because they help us structure our code.  We'll use two examples here:
 
@@ -171,7 +169,7 @@ The function allows point defense to rotate towards the nearest threat as they a
 
 One has to wonder however: why do we need that table at all? The table is not returned and therefore only used within the scope of the function. We might as well declare three locals - like we did with the first example. It would save dozens of hash operations too, which coincidentally is our next topic 😄 !
 
-### Cache the hash operation
+## Cache the hash operation
 
 When tables are required we often end up running the same hashing operations multiple times. These are not cached by Lua - and as we know now the hashing operation is has a price tag. We'll use two examples here:
 
@@ -260,9 +258,9 @@ You may notice that there are other changes too - Zjonn [mentioned](https://gith
 - The value you cache is read only
 - The value you cache is a table, as these are passed by reference
 
-### Re-using tables
+## Re-using tables
 
-### Abusing tables
+## Abusing tables
 
 
 
