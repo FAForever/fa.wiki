@@ -181,6 +181,8 @@ One has to wonder however: why do we need that table at all? The table is not re
 
 When tables are required we often end up running the same hashing operations multiple times. These are not cached by Lua - and as we know now the hashing operation is has a price tag. We'll use two examples here:
 
+
+
 ### `Heapify` [#4399](https://github.com/FAForever/fa/pull/4399)
 
 The `Heapify` function allows us to restore the heap property where values are stored in a specific order. A heap is a data structure that acts like a priority queue. It is used for path finding. These changes are a great example of caching the hash operation as the performance of the code improved by more than 60%! For ease of understanding we'll put the changes next to each other. We highly recommend you to carefully observe them.
