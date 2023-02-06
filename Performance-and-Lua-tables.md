@@ -152,7 +152,7 @@ This is best explained in the [explainer](https://www.explainxkcd.com/wiki/index
 
 Often tables are used not because they are strictly required, but because they help us structure our code.  We'll use two examples here:
 
-### [#4064](https://github.com/FAForever/fa/issues/4064)
+### `CalculateBallisticAcceleration` [#4064](https://github.com/FAForever/fa/issues/4064)
 
 The function `CalculateBallisticAcceleration` allows bombers to properly compute their bomb trajectory. It is a perfect example of this behavior where the author used tables for their semantics: it naturally groups values together but functionally it is not required. As a few examples, take these local definitions:
 
@@ -171,7 +171,7 @@ local targetNewPosY = GetSurfaceHeight(targetNewPosX, targetNewPosZ)
 
 The refactored function no longer uses tables semantically. By doing so it saves almost a kilobyte worth of memory every time this function is called.
 
-### [f1bdf61](https://github.com/FAForever/fa/commit/f1bdf6105965af3ff79ee293a6a38f1fbf44ffd9) and [30cf907](https://github.com/FAForever/fa/commit/30cf907353323587f31f7b70fe86ad7f716faff4)
+### `RotateTowardsEnemy` [f1bdf61](https://github.com/FAForever/fa/commit/f1bdf6105965af3ff79ee293a6a38f1fbf44ffd9) and [30cf907](https://github.com/FAForever/fa/commit/30cf907353323587f31f7b70fe86ad7f716faff4)
 
 The function `RotateTowardsEnemy` allows point defense to rotate towards the nearest threat as they are created. It is another great example of this behavior where the author noticed that the complexity of the function was higher than it could be. In turn, the code is refactored and the result can be found in [f1bdf61](https://github.com/FAForever/fa/commit/f1bdf6105965af3ff79ee293a6a38f1fbf44ffd9). Each 'better' threat would run the `MakeTarget` function with its sole purpose to return a new table. Each table uses 3 hash entries and therefore we're allocating 120 byte tables for each 'better' threat! A few months later the same author noticed this issue and refactored it into [30cf907](https://github.com/FAForever/fa/commit/30cf907353323587f31f7b70fe86ad7f716faff4): instead of allocating a new table for each threat the same table is re-used. 
 
@@ -181,9 +181,9 @@ One has to wonder however: why do we need that table at all? The table is not re
 
 When tables are required we often end up running the same hashing operations multiple times. These are not cached by Lua - and as we know now the hashing operation is has a price tag. We'll use two examples here:
 
-### [#4399](https://github.com/FAForever/fa/pull/4399)
+### `Heapify` [#4399](https://github.com/FAForever/fa/pull/4399)
 
-The Heapify function allows us to restore the heap property where values are stored in a specific order. A heap is a data structure that acts like a priority queue. It is used for path finding. These changes are a great example of caching the hash operation as the performance of the code improved by more than 60%! For ease of understanding we'll put the changes next to each other. We highly recommend you to carefully observe them.
+The `Heapify` function allows us to restore the heap property where values are stored in a specific order. A heap is a data structure that acts like a priority queue. It is used for path finding. These changes are a great example of caching the hash operation as the performance of the code improved by more than 60%! For ease of understanding we'll put the changes next to each other. We highly recommend you to carefully observe them.
 
 <table>
 <tr>
