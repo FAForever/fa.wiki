@@ -138,7 +138,7 @@ This initial comparison on a simple data structure shows the memory overhead of 
 
 # Performance and Lua tables
 
-Throughout this section we'll use examples to clarify the techniques you can apply to improve the performance of Lua code that work with tables. We'll use commits and pull requests as examples: they show you what changes we made to write code that achieves the same, but with (a lot) less overhead. 
+Throughout this section we'll use examples to clarify the techniques you can apply to improve the performance of Lua code that work with tables. The techniques are ordered from least intrusive to most intrusive.  We'll use commits and pull requests as examples: they show you what changes we made to write code that achieves the same, but with (a lot) less overhead. 
 
 Before you apply these techniques it is important to understand that you should only try and optimize code when it meets the following conditions:
 
