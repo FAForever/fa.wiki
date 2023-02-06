@@ -266,9 +266,9 @@ You may notice that there are other changes too - Zjonn [mentioned](https://gith
 - The value you cache is read only
 - The value you cache is a table, as these are passed by reference
 
-## Re-using tables
+## Re-use tables
 
-## Abusing tables
+## Abuse tables
 
-
+## Re-organizetables
 
