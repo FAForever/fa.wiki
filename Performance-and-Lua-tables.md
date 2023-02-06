@@ -181,7 +181,7 @@ One has to wonder however: why do we need that table at all? The table is not re
 
 When tables are required we often end up running the same hashing operations multiple times. These are not cached by Lua - and as we know now the hashing operation is has a price tag. We'll use two examples here:
 
-
+### Caching of categories 
 
 ### `Heapify` [#4399](https://github.com/FAForever/fa/pull/4399)
 
