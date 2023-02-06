@@ -270,5 +270,5 @@ You may notice that there are other changes too - Zjonn [mentioned](https://gith
 
 ## Abuse tables
 
-## Re-organizetables
+## Re-organize tables
 
