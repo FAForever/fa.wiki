@@ -56,6 +56,9 @@ end,
 }
 ```
 
+</td>
+</tr>
+</table>
 
 <table>
 <tr>
