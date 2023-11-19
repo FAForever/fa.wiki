@@ -8,4 +8,13 @@ For references and additional reading:
 
 Specifically (2) and (3) are a good read that can help your understanding of this article.
 
+## Concepts
+
 ### Scope of a value
+
+Understanding the scope of a value is critical in Lua, covering global, table, upvalue, and local scopes. Retrieving values involves specific opcodes: GETGLOBAL, GETUPVALUE, GETTABLE, and GETLOCAL. Notably, GETGLOBAL consumes the most resources, while GETLOCAL is essentially a cost-free move operation.
+
+A relatively simple way to 'upgrade' the scope of a value to the upvalue scope is by writing local X = X, where X is a value in the global scope. An excellent example can be found in the chapter 'Basic facts' of reference (3).
+
+This technique is applied consistently throughout the repository, as demonstrated in the [FactoryUnit class](https://github.com/FAForever/fa/blob/deploy/fafdevelop/lua/sim/units/FactoryUnit.lua). External references are localized at the top of the file, ensuring they are captured in the closure when the class functions are created. As mentioned before, the upvalue scope enhances access speed compared to the global or table scope and therefore the code executes faster.
+
