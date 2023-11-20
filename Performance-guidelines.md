@@ -96,7 +96,59 @@ The reference to the brain and the blueprint are stored in a local value. The ge
 }
 ```
 
+This function can still use some attention. In the first sweep we tackled the low hanging fruit. This involved caching the access to the blueprint and the brain. By doing so we prevent a lot of additional table operations. As a small example, take the following line of code:
 
+```lua
+brain:AddHQ(blueprint.FactionCategory, blueprint.LayerCategory, blueprint.TechCategory)
+```
+
+If we revert the process it would look like this:
+
+```lua
+self.Brain:AddHQ(self.Blueprint.FactionCategory, self.Blueprint.LayerCategory, self.Blueprint.TechCategory)
+```
+
+And the generated opcode would look like the following. We marked the table operations to make it easier to see.
+
+```lua
+{ table: 1FB29E88 
+  "( 156)    5 - GETTABLE       3    0  250", -- self.Brain:AddHQ(self.Blueprint.FactionCategory, self.Blueprint.LayerCategory, self.Blueprint.TechCategory) 
+                                                 ^^^^^^^^^^
+  "( 156)    6 - SELF           3    3  251", -- self.Brain:AddHQ(self.Blueprint.FactionCategory, self.Blueprint.LayerCategory, self.Blueprint.TechCategory)
+                                                      ^^^^^^^^^^^                                               
+  "( 156)    7 - GETTABLE       5    0  252", -- self.Brain:AddHQ(self.Blueprint.FactionCategory, self.Blueprint.LayerCategory, self.Blueprint.TechCategory)
+                                                                  ^^^^^^^^^^^^^^
+  "( 156)    8 - GETTABLE       5    5  253", -- self.Brain:AddHQ(self.Blueprint.FactionCategory, self.Blueprint.LayerCategory, self.Blueprint.TechCategory)
+                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  "( 156)    9 - GETTABLE       6    0  252", -- self.Brain:AddHQ(self.Blueprint.FactionCategory, self.Blueprint.LayerCategory, self.Blueprint.TechCategory)
+                                                                                                  ^^^^^^^^^^^^^^
+  "( 156)   10 - GETTABLE       6    6  254", -- self.Brain:AddHQ(self.Blueprint.FactionCategory, self.Blueprint.LayerCategory, self.Blueprint.TechCategory)                                                
+                                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^
+  "( 156)   11 - GETTABLE       7    0  252", -- self.Brain:AddHQ(self.Blueprint.FactionCategory, self.Blueprint.LayerCategory, self.Blueprint.TechCategory)
+                                                                                                                                ^^^^^^^^^^^^^^
+  "( 156)   12 - GETTABLE       7    7  255", -- self.Brain:AddHQ(self.Blueprint.FactionCategory, self.Blueprint.LayerCategory, self.Blueprint.TechCategory)
+                                                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^
+  "( 156)   13 - CALL           3    5    1",
+}
+```
+
+And in contrast: 
+
+```lua
+INFO: { table: 1F9D35F0 
+INFO:   "( 159)    7 - SELF           5    3  252", -- brain:AddHQ(blueprint.FactionCategory, blueprint.LayerCategory, blueprint.TechCategory)
+                                                    ^^^^^^^^^^^
+INFO:   "( 159)    8 - GETTABLE       7    4  253", -- brain:AddHQ(blueprint.FactionCategory, blueprint.LayerCategory, blueprint.TechCategory)
+                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+INFO:   "( 159)    9 - GETTABLE       8    4  254", -- brain:AddHQ(blueprint.FactionCategory, blueprint.LayerCategory, blueprint.TechCategory)
+                                                                                              ^^^^^^^^^^^^^^^^^^^^^^^
+INFO:   "( 159)   10 - GETTABLE       9    4  255", -- brain:AddHQ(blueprint.FactionCategory, blueprint.LayerCategory, blueprint.TechCategory)
+                                                                                                                       ^^^^^^^^^^^^^^^^^^^^^^
+INFO:   "( 159)   11 - CALL           5    5    1",
+INFO: }
+```
+
+This means by caching the results we easily reduced the number of `GETTABLE` opcodes to less than half of the original count, for just this one line! It matters in practice. This is best shown by the optimalisations in [#5524](https://github.com/FAForever/fa/pull/5524). The most relevant changes are [lines 804 - 821](https://github.com/FAForever/fa/pull/5524/files#diff-d03c09f415ff7abfd80676ae65bb744175fe68a224bf110ea76b250fd75abe60L804-L821). The author caches the result of the table access in a local value instead of traversing several tables just to update another property of the same value.
 
 
 
