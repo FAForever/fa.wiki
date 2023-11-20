@@ -137,7 +137,7 @@ And in contrast:
 ```lua
 INFO: { table: 1F9D35F0 
 INFO:   "( 159)    7 - SELF           5    3  252", -- brain:AddHQ(blueprint.FactionCategory, blueprint.LayerCategory, blueprint.TechCategory)
-                                                    ^^^^^^^^^^^
+                                                       ^^^^^^^^^^^
 INFO:   "( 159)    8 - GETTABLE       7    4  253", -- brain:AddHQ(blueprint.FactionCategory, blueprint.LayerCategory, blueprint.TechCategory)
                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 INFO:   "( 159)    9 - GETTABLE       8    4  254", -- brain:AddHQ(blueprint.FactionCategory, blueprint.LayerCategory, blueprint.TechCategory)
