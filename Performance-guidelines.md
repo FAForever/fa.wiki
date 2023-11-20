@@ -5,7 +5,6 @@ For references and additional reading:
 - (1) [Lua 5.0 references](https://www.lua.org/ftp/refman-5.0.pdf)
 - (2) [Lua 5.0 implementation](https://www.lua.org/doc/jucs05.pdf) (chapters 4, 5 and 7 are most relevant)
 - (3) [Lua 5.0 performance tips](https://www.lua.org/gems/sample.pdf)
-- (4) 
 
 Specifically (2) and (3) are a good read that can help your understanding of this article.
 
