@@ -9,8 +9,8 @@
 ### Recommended
 
 - Adobe Photoshop
-- Photoshop plugin to read .dds file format from https://developer.nvidia.com/nvidia-texture-tools-exporter (requires free nvidia developer account)
-- Intel Texture works Plugin for Photoshop https://www.intel.com/content/www/us/en/developer/articles/tool/intel-texture-works-plugin.html
+- Photoshop plugin to read .dds file format from [here](https://developer.nvidia.com/nvidia-texture-tools-exporter) (requires free nvidia developer account)
+- Intel Texture works Plugin for Photoshop from [here](https://www.intel.com/content/www/us/en/developer/articles/tool/intel-texture-works-plugin.html)
 
 # Steps of the process
 
